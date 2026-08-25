@@ -1,0 +1,66 @@
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_BITS 31
+
+typedef struct TrieNode {
+    int children[2];
+} TrieNode;
+
+TrieNode nodePool[6400005]; 
+int nodeCount = 0;
+
+
+int createNode() {
+    nodePool[nodeCount].children[0] = -1;
+    nodePool[nodeCount].children[1] = -1;
+    return nodeCount++;
+}
+
+void insert(int root, int num) {
+    int curr = root;
+    for (int i = MAX_BITS; i >= 0; i--) {
+        int bit = (num >> i) & 1;
+        if (nodePool[curr].children[bit] == -1) {
+            nodePool[curr].children[bit] = createNode();
+        }
+        curr = nodePool[curr].children[bit];
+    }
+}
+
+int getMaxXOR(int root, int num) {
+    int curr = root;
+    int maxXOR = 0;
+    for (int i = MAX_BITS; i >= 0; i--) {
+        int bit = (num >> i) & 1;
+        int toggledBit = 1 - bit; // The ideal opposite bit we want to maximize XOR
+        
+        
+        if (nodePool[curr].children[toggledBit] != -1) {
+            maxXOR |= (1 << i);
+            curr = nodePool[curr].children[toggledBit];
+        } else {
+                        curr = nodePool[curr].children[bit];
+        }
+    }
+    return maxXOR;
+}
+
+int findMaximumXOR(int* nums, int numsSize) {
+        int root = createNode();
+    
+       for (int i = 0; i < numsSize; i++) {
+        insert(root, nums[i]);
+    }
+    
+    
+    int globalMaxXOR = 0;
+    for (int i = 0; i < numsSize; i++) {
+        int currentMax = getMaxXOR(root, nums[i]);
+        if (currentMax > globalMaxXOR) {
+            globalMaxXOR = currentMax;
+        }
+    }
+    
+    return globalMaxXOR;
+}
